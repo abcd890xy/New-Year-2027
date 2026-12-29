@@ -13,54 +13,53 @@
   <canvas id="fireworks"></canvas>
   <div class="stars"></div>
 
-  <main class="container">
+  <main class="container" id="homePage">
     <div class="top-label">✦ A NEW BEGINNING ✦</div>
 
     <section class="hero">
       <div class="small-title">THE FUTURE STARTS HERE</div>
-
       <h1>HELLO <span>2027</span></h1>
-
-      <p class="subtitle">
-        New Dreams. New Memories. New Possibilities.
-      </p>
+      <p class="subtitle">New Dreams. New Memories. New Possibilities.</p>
 
       <div class="countdown-title">COUNTDOWN TO NEW YEAR</div>
 
       <div class="countdown">
-        <div class="time-box">
-          <span id="days">00</span>
-          <small>DAYS</small>
-        </div>
-        <div class="time-box">
-          <span id="hours">00</span>
-          <small>HOURS</small>
-        </div>
-        <div class="time-box">
-          <span id="minutes">00</span>
-          <small>MINUTES</small>
-        </div>
-        <div class="time-box">
-          <span id="seconds">00</span>
-          <small>SECONDS</small>
-        </div>
+        <div class="time-box"><span id="days">00</span><small>DAYS</small></div>
+        <div class="time-box"><span id="hours">00</span><small>HOURS</small></div>
+        <div class="time-box"><span id="minutes">00</span><small>MINUTES</small></div>
+        <div class="time-box"><span id="seconds">00</span><small>SECONDS</small></div>
       </div>
 
       <div class="personal-box">
-        <p>MAKE THIS WISH PERSONAL</p>
-        <input id="visitorName" type="text"
-          maxlength="35" placeholder="Enter your name...">
-        <button id="wishBtn">✨ MAKE A WISH</button>
+        <p>YOUR NAME</p>
+        <input id="visitorName" type="text" maxlength="35"
+          placeholder="Enter your name...">
+
+        <div class="action-buttons">
+          <button id="wishBtn">✨ MAKE A WISH</button>
+          <button id="shareBtn" class="share-btn">↗ SHARE WEBSITE</button>
+        </div>
       </div>
 
       <div class="music-box">
-        <label for="musicFile">🎵 Choose your celebration music</label>
-        <input id="musicFile" type="file" accept="audio/*">
-        <audio id="backgroundMusic" loop></audio>
-        <button id="musicBtn" disabled>▶ PLAY MUSIC</button>
-      </div>
+        <h3>🎵 NEW YEAR MUSIC PLAYER</h3>
+        <p>Select up to 20 songs from your device.</p>
 
-      <button id="shareBtn" class="share-btn">↗ SHARE WEBSITE</button>
+        <input id="musicFile" type="file" accept="audio/*" multiple>
+
+        <div id="songCount">No songs selected</div>
+
+        <div id="songTitle">No song playing</div>
+
+        <div class="player-controls">
+          <button id="prevBtn" disabled>⏮</button>
+          <button id="musicBtn" disabled>▶ PLAY</button>
+          <button id="nextBtn" disabled>⏭</button>
+        </div>
+
+        <audio id="backgroundMusic"></audio>
+        <div id="playlist"></div>
+      </div>
 
       <p class="footer-text">
         Every ending brings a beautiful new beginning.
@@ -68,17 +67,43 @@
     </section>
   </main>
 
-  <div id="wishModal" class="modal">
-    <div class="modal-content">
-      <button class="close" id="closeBtn" aria-label="Close">&times;</button>
-      <div class="sparkle">✨ 🎆 ✨</div>
-      <h2 id="personalGreeting">Happy New Year 2027!</h2>
-      <p id="wishMessage">
-        May this year bring happiness, success and countless beautiful memories.
-      </p>
-      <button id="okBtn">LET'S CELEBRATE 🎉</button>
+  <section id="wishPage" class="wish-page">
+    <div class="wish-card">
+      <div class="wish-decoration">✦ ✨ 🎆 ✨ ✦</div>
+
+      <p class="wish-kicker">A BRAND NEW CHAPTER BEGINS</p>
+
+      <h1>HAPPY NEW YEAR</h1>
+      <div class="year-text">2027</div>
+
+      <h2 id="wishHeading">Wishing You a Beautiful Year!</h2>
+
+      <div class="wish-message">
+        May this New Year bring new hope to your heart,
+        new strength to your dreams and endless reasons
+        to smile.
+
+        May every sunrise bring fresh opportunities,
+        every challenge make you stronger and every
+        moment become a beautiful memory.
+
+        Leave behind what you cannot change.
+        Celebrate how far you have come.
+        Believe in everything that is yet to come.
+
+        Here's to laughter, kindness, friendship,
+        success and unforgettable moments.
+
+        **May your 2027 be truly magical!**
+      </div>
+
+      <div class="wish-signature">WITH BEST WISHES ❤️</div>
+
+      <button id="celebrateBtn">🎆 CELEBRATE 2027</button>
+      <button id="backBtn" class="back-btn">← BACK TO HOME</button>
+      <button id="wishShareBtn" class="share-btn">↗ SHARE THIS WISH</button>
     </div>
-  </div>
+  </section>
 
   <script src="app.js"></script>
 </body>
