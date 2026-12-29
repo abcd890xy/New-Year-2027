@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <canvas id="fireworks"></canvas>
   <div class="stars"></div>
 
@@ -21,7 +20,7 @@
       <h1>HELLO <span>2027</span></h1>
       <p class="subtitle">New Dreams. New Memories. New Possibilities.</p>
 
-      <div class="countdown-title">COUNTDOWN TO NEW YEAR</div>
+      <div class="countdown-title" id="countdownTitle">COUNTDOWN TO NEW YEAR</div>
 
       <div class="countdown">
         <div class="time-box"><span id="days">00</span><small>DAYS</small></div>
@@ -30,26 +29,11 @@
         <div class="time-box"><span id="seconds">00</span><small>SECONDS</small></div>
       </div>
 
-      <div class="personal-box">
-        <p>YOUR NAME</p>
-        <input id="visitorName" type="text" maxlength="35"
-          placeholder="Enter your name...">
-
-        <div class="action-buttons">
-          <button id="wishBtn">✨ MAKE A WISH</button>
-          <button id="shareBtn" class="share-btn">↗ SHARE WEBSITE</button>
-        </div>
-      </div>
-
       <div class="music-box">
         <h3>🎵 NEW YEAR MUSIC PLAYER</h3>
-        <p>Select up to 20 songs from your device.</p>
-
-        <input id="musicFile" type="file" accept="audio/*" multiple>
-
-        <div id="songCount">No songs selected</div>
-
-        <div id="songTitle">No song playing</div>
+        <p class="music-note">Choose a song and enjoy the countdown.</p>
+        <div id="songCount">Loading songs...</div>
+        <div id="songTitle">Select a song to play</div>
 
         <div class="player-controls">
           <button id="prevBtn" disabled>⏮</button>
@@ -57,25 +41,30 @@
           <button id="nextBtn" disabled>⏭</button>
         </div>
 
-        <audio id="backgroundMusic"></audio>
+        <input id="volumeControl" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume">
         <div id="playlist"></div>
+        <audio id="backgroundMusic" preload="none"></audio>
       </div>
 
-      <p class="footer-text">
-        Every ending brings a beautiful new beginning.
-      </p>
+      <div class="personal-box">
+        <p>YOUR NAME</p>
+        <input id="visitorName" type="text" maxlength="35" placeholder="Enter your name...">
+        <div class="action-buttons">
+          <button id="wishBtn" disabled>🔒 SURPRISE LOCKED</button>
+          <button id="shareBtn" class="share-btn">↗ SHARE WEBSITE</button>
+        </div>
+      </div>
+
+      <p class="footer-text">Every ending brings a beautiful new beginning.</p>
     </section>
   </main>
 
-  <section id="wishPage" class="wish-page">
+  <section id="wishPage" class="wish-page" hidden>
     <div class="wish-card">
       <div class="wish-decoration">✦ ✨ 🎆 ✨ ✦</div>
-
       <p class="wish-kicker">A BRAND NEW CHAPTER BEGINS</p>
-
       <h1>HAPPY NEW YEAR</h1>
       <div class="year-text">2027</div>
-
       <h2 id="wishHeading">Wishing You a Beautiful Year!</h2>
 
       <div class="wish-message">
@@ -94,14 +83,13 @@
         Here's to laughter, kindness, friendship,
         success and unforgettable moments.
 
-        **May your 2027 be truly magical!**
+        <strong>May your 2027 be truly magical!</strong>
       </div>
 
       <div class="wish-signature">WITH BEST WISHES ❤️</div>
-
       <button id="celebrateBtn">🎆 CELEBRATE 2027</button>
-      <button id="backBtn" class="back-btn">← BACK TO HOME</button>
       <button id="wishShareBtn" class="share-btn">↗ SHARE THIS WISH</button>
+      <button id="backBtn" class="back-btn">← BACK TO HOME</button>
     </div>
   </section>
 
