@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,14 +10,14 @@
 </head>
 <body>
 
+  <canvas id="fireworks"></canvas>
   <div class="stars"></div>
 
   <main class="container">
-
     <div class="top-label">✦ A NEW BEGINNING ✦</div>
 
     <section class="hero">
-      <p class="small-title">THE FUTURE STARTS HERE</p>
+      <div class="small-title">THE FUTURE STARTS HERE</div>
 
       <h1>HELLO <span>2027</span></h1>
 
@@ -24,50 +25,58 @@
         New Dreams. New Memories. New Possibilities.
       </p>
 
-      <div class="countdown-title">
-        COUNTDOWN TO NEW YEAR
-      </div>
+      <div class="countdown-title">COUNTDOWN TO NEW YEAR</div>
 
       <div class="countdown">
-
         <div class="time-box">
           <span id="days">00</span>
           <small>DAYS</small>
         </div>
-
         <div class="time-box">
           <span id="hours">00</span>
           <small>HOURS</small>
         </div>
-
         <div class="time-box">
           <span id="minutes">00</span>
           <small>MINUTES</small>
         </div>
-
         <div class="time-box">
           <span id="seconds">00</span>
           <small>SECONDS</small>
         </div>
-
       </div>
 
-      <button id="wishBtn">✨ MAKE A WISH</button>
+      <div class="personal-box">
+        <p>MAKE THIS WISH PERSONAL</p>
+        <input id="visitorName" type="text"
+          maxlength="35" placeholder="Enter your name...">
+        <button id="wishBtn">✨ MAKE A WISH</button>
+      </div>
+
+      <div class="music-box">
+        <label for="musicFile">🎵 Choose your celebration music</label>
+        <input id="musicFile" type="file" accept="audio/*">
+        <audio id="backgroundMusic" loop></audio>
+        <button id="musicBtn" disabled>▶ PLAY MUSIC</button>
+      </div>
+
+      <button id="shareBtn" class="share-btn">↗ SHARE WEBSITE</button>
 
       <p class="footer-text">
         Every ending brings a beautiful new beginning.
       </p>
-
     </section>
-
   </main>
 
   <div id="wishModal" class="modal">
     <div class="modal-content">
-      <span class="close" id="closeBtn">&times;</span>
-      <h2>✨ Happy New Year 2027!</h2>
-      <p>May this year bring happiness, success and countless beautiful memories.</p>
-      <button id="okBtn">LET'S CELEBRATE</button>
+      <button class="close" id="closeBtn" aria-label="Close">&times;</button>
+      <div class="sparkle">✨ 🎆 ✨</div>
+      <h2 id="personalGreeting">Happy New Year 2027!</h2>
+      <p id="wishMessage">
+        May this year bring happiness, success and countless beautiful memories.
+      </p>
+      <button id="okBtn">LET'S CELEBRATE 🎉</button>
     </div>
   </div>
 
