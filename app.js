@@ -1,110 +1,445 @@
+
 // ===================================
-// NEW YEAR 2027 WEBSITE
+// NEW YEAR 2027 - COMPLETE APP
 // ===================================
 
-// Countdown target: 1 January 2027, 00:00 IST
-const targetDate = new Date("2027-01-01T00:00:00+05:30").getTime();
+const TARGET_DATE = new Date("2027-01-01T00:00:00+05:30").getTime();
+
+const REPO_OWNER = "abcd890xy";
+const REPO_NAME = "New-Year-2027";
+const REPO_BRANCH = "main";
+
+const $ = id => document.getElementById(id);
+
+const audio = $("backgroundMusic");
+const playlistBox = $("playlist");
+const musicBtn = $("musicBtn");
+const prevBtn = $("prevBtn");
+const nextBtn = $("nextBtn");
+
+let songs = [];
+let currentSong = -1;
+let unlocked = false;
+let fireworksRunning = false;
+let particles = [];
+
+// ===================================
+// COUNTDOWN
+// ===================================
+
+function unlockSurprise() {
+  if (unlocked) return;
+
+  unlocked = true;
+
+  $("countdownTitle").textContent = "🎉 HAPPY NEW YEAR 2027 🎉";
+
+  const heading = document.querySelector(".hero h1");
+  if (heading) heading.innerHTML = "HELLO <span>2027</span>";
+
+  $("wishBtn").disabled = false;
+  $("wishBtn").textContent = "✨ OPEN YOUR NEW YEAR SURPRISE";
+
+  startFireworks();
+}
 
 function updateCountdown() {
-  const now = Date.now();
-  const difference = targetDate - now;
+  const difference = TARGET_DATE - Date.now();
 
   if (difference <= 0) {
-    document.getElementById("days").textContent = "00";
-    document.getElementById("hours").textContent = "00";
-    document.getElementById("minutes").textContent = "00";
-    document.getElementById("seconds").textContent = "00";
+    ["days", "hours", "minutes", "seconds"].forEach(id => {
+      $(id).textContent = "00";
+    });
 
-    document.querySelector(".countdown-title").textContent =
-      "🎉 HAPPY NEW YEAR 2027 🎉";
-
-    document.querySelector("h1").innerHTML =
-      "HELLO <span>2027</span>";
-
+    unlockSurprise();
     return;
   }
 
-  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((difference / (1000 * 60)) % 60);
-  const seconds = Math.floor((difference / 1000) % 60);
+  $("days").textContent = String(
+    Math.floor(difference / 86400000)
+  ).padStart(2, "0");
 
-  document.getElementById("days").textContent = days;
-  document.getElementById("hours").textContent =
-    String(hours).padStart(2, "0");
+  $("hours").textContent = String(
+    Math.floor((difference / 3600000) % 24)
+  ).padStart(2, "0");
 
-  document.getElementById("minutes").textContent =
-    String(minutes).padStart(2, "0");
+  $("minutes").textContent = String(
+    Math.floor((difference / 60000) % 60)
+  ).padStart(2, "0");
 
-  document.getElementById("seconds").textContent =
-    String(seconds).padStart(2, "0");
+  $("seconds").textContent = String(
+    Math.floor((difference / 1000) % 60)
+  ).padStart(2, "0");
 }
 
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
+// ===================================
+// GITHUB PLAYLIST LOADER
+// ===================================
+
+function makeRawUrl(path) {
+  const encodedPath = path
+    .split("/")
+    .map(part => encodeURIComponent(part))
+    .join("/");
+
+  return `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${encodedPath}`;
+}
+
+async function loadPlaylist() {
+  playlistBox.textContent = "Loading your songs...";
+
+  $("songCount").textContent = "Connecting to GitHub...";
+
+  try {
+    const apiUrl =
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${REPO_BRANCH}?recursive=1`;
+
+    const response = await fetch(apiUrl, {
+      cache: "no-store",
+      headers: {
+        Accept: "application/vnd.github+json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`GitHub API error: ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!Array.isArray(result.tree)) {
+      throw new Error("GitHub file list was not received.");
+    }
+
+    songs = result.tree
+      .filter(file =>
+        file.type === "blob" &&
+        /\.mp3$/i.test(file.path)
+      )
+      .sort((a, b) =>
+        a.path.localeCompare(b.path, undefined, {
+          numeric: true,
+          sensitivity: "base"
+        })
+      )
+      .map(file => ({
+        name: file.path
+          .split("/")
+          .pop()
+          .replace(/\.mp3$/i, "")
+          .replace(/^AudioCutter_/i, ""),
+        path: file.path,
+        url: makeRawUrl(file.path)
+      }));
+
+    playlistBox.innerHTML = "";
+
+    if (songs.length === 0) {
+      $("songCount").textContent = "No MP3 files found.";
+      playlistBox.textContent =
+        "MP3 files main folder ya Songs folder mein check karo.";
+      return;
+    }
+
+    $("songCount").textContent =
+      `${songs.length} songs found 🎵`;
+
+    songs.forEach((song, index) => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "song-item";
+      button.textContent = `${index + 1}. ${song.name}`;
+
+      button.addEventListener("click", () => {
+        playSong(index);
+      });
+
+      playlistBox.appendChild(button);
+    });
+
+    musicBtn.disabled = false;
+    prevBtn.disabled = false;
+    nextBtn.disabled = false;
+
+    $("songTitle").textContent =
+      "Choose any song from the playlist";
+
+  } catch (error) {
+    console.error("Playlist error:", error);
+
+    $("songCount").textContent = "Playlist loading failed";
+
+    playlistBox.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.textContent = error.message;
+    message.style.color = "#ffaaaa";
+    message.style.fontSize = "12px";
+    playlistBox.appendChild(message);
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "song-item";
+    retry.textContent = "↻ TRY AGAIN";
+
+    retry.addEventListener("click", loadPlaylist);
+    playlistBox.appendChild(retry);
+  }
+}
 
 // ===================================
-// WISH POPUP
+// MUSIC PLAYER
 // ===================================
 
-const wishBtn = document.getElementById("wishBtn");
-const wishModal = document.getElementById("wishModal");
-const closeBtn = document.getElementById("closeBtn");
-const okBtn = document.getElementById("okBtn");
+function updatePlaylistUI() {
+  document.querySelectorAll(".song-item").forEach((item, index) => {
+    item.classList.toggle(
+      "active",
+      index === currentSong
+    );
+  });
+}
 
-wishBtn.addEventListener("click", () => {
-  wishModal.style.display = "flex";
-});
+async function playSong(index) {
+  if (!songs.length) return;
 
-closeBtn.addEventListener("click", () => {
-  wishModal.style.display = "none";
-});
+  currentSong = (index + songs.length) % songs.length;
 
-okBtn.addEventListener("click", () => {
-  wishModal.style.display = "none";
-});
+  const song = songs[currentSong];
 
-wishModal.addEventListener("click", (event) => {
-  if (event.target === wishModal) {
-    wishModal.style.display = "none";
+  audio.pause();
+  audio.src = song.url;
+  audio.load();
+
+  $("songTitle").textContent = song.name;
+
+  updatePlaylistUI();
+
+  try {
+    await audio.play();
+    musicBtn.textContent = "⏸ PAUSE";
+  } catch (error) {
+    console.error("Audio playback error:", error);
+
+    musicBtn.textContent = "▶ PLAY";
+    $("songTitle").textContent =
+      "Tap PLAY to start: " + song.name;
+  }
+}
+
+musicBtn.addEventListener("click", async () => {
+  if (!songs.length) return;
+
+  if (currentSong === -1) {
+    await playSong(0);
+    return;
+  }
+
+  if (audio.paused) {
+    try {
+      await audio.play();
+      musicBtn.textContent = "⏸ PAUSE";
+    } catch (error) {
+      console.error(error);
+    }
+  } else {
+    audio.pause();
+    musicBtn.textContent = "▶ PLAY";
   }
 });
 
+prevBtn.addEventListener("click", () => {
+  if (songs.length) {
+    playSong(currentSong <= 0 ? songs.length - 1 : currentSong - 1);
+  }
+});
+
+nextBtn.addEventListener("click", () => {
+  if (songs.length) {
+    playSong(currentSong + 1);
+  }
+});
+
+audio.addEventListener("ended", () => {
+  if (songs.length) playSong(currentSong + 1);
+});
+
+audio.addEventListener("play", () => {
+  musicBtn.textContent = "⏸ PAUSE";
+});
+
+audio.addEventListener("pause", () => {
+  musicBtn.textContent = "▶ PLAY";
+});
+
+$("volumeControl").addEventListener("input", event => {
+  audio.volume = Number(event.target.value);
+});
+
+audio.volume = 0.7;
+
+// Start loading playlist
+loadPlaylist();
 
 // ===================================
-// RANDOM SHOOTING STARS
+// WISH PAGE
 // ===================================
 
-function createStar() {
-  const star = document.createElement("div");
+$("wishBtn").addEventListener("click", () => {
+  if (!unlocked) return;
 
-  star.style.position = "fixed";
-  star.style.width = "3px";
-  star.style.height = "3px";
-  star.style.borderRadius = "50%";
-  star.style.background = "#ffffff";
-  star.style.boxShadow = "0 0 12px #c9a3ff";
-  star.style.left = Math.random() * 100 + "vw";
-  star.style.top = "-5px";
-  star.style.zIndex = "0";
-  star.style.pointerEvents = "none";
+  const name = $("visitorName").value.trim();
 
-  document.body.appendChild(star);
+  $("wishHeading").textContent = name
+    ? `Wishing You a Beautiful Year, ${name}!`
+    : "Wishing You a Beautiful Year!";
 
-  const duration = 3000 + Math.random() * 3000;
+  $("homePage").hidden = true;
+  $("wishPage").hidden = false;
 
-  star.animate([
-    { transform: "translateY(0)", opacity: 1 },
-    { transform: `translateY(${window.innerHeight + 20}px)`, opacity: 0 }
-  ], {
-    duration: duration,
-    easing: "linear"
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
   });
+});
 
-  setTimeout(() => star.remove(), duration);
+$("backBtn").addEventListener("click", () => {
+  $("wishPage").hidden = true;
+  $("homePage").hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+
+// ===================================
+// SHARE WEBSITE AND WISH
+// ===================================
+
+async function shareContent(title, text) {
+  const data = {
+    title,
+    text,
+    url: window.location.href
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(data);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(
+        `${text}\n${window.location.href}`
+      );
+
+      alert("Link copied successfully!");
+    } else {
+      prompt("Copy website link:", window.location.href);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Share error:", error);
+    }
+  }
 }
 
-setInterval(createStar, 900);
+$("shareBtn").addEventListener("click", () => {
+  shareContent(
+    "New Year 2027",
+    "✨ Countdown dekho aur New Year surprise enjoy karo!"
+  );
+});
+
+$("wishShareBtn").addEventListener("click", () => {
+  const name = $("visitorName").value.trim();
+
+  shareContent(
+    "Happy New Year 2027",
+    name
+      ? `${name} ki taraf se Happy New Year 2027! 🎉`
+      : "Wishing you a magical New Year 2027! 🎉"
+  );
+});
+
+// ===================================
+// FIREWORKS
+// ===================================
+
+const canvas = $("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function createFirework() {
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * 0.65;
+  const hue = Math.random() * 360;
+
+  for (let i = 0; i < 45; i++) {
+    const angle = (Math.PI * 2 * i) / 45;
+    const speed = 1 + Math.random() * 4;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 70,
+      hue
+    });
+  }
+}
+
+function animateFireworks() {
+  if (!fireworksRunning) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (Math.random() < 0.045) {
+    createFirework();
+  }
+
+  particles = particles.filter(p => p.life > 0);
+
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.025;
+    p.life--;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+    ctx.fillStyle =
+      `hsla(${p.hue}, 100%, 70%, ${p.life / 70})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animateFireworks);
+}
+
+function startFireworks() {
+  if (fireworksRunning) return;
+
+  fireworksRunning = true;
+  animateFireworks();
+}
+
+$("celebrateBtn").addEventListener("click", () => {
+  startFireworks();
+
+  for (let i = 0; i < 5; i++) {
+    setTimeout(createFirework, i * 250);
+  }
+});
 
 console.log("NEW YEAR 2027 WEBSITE LOADED SUCCESSFULLY!");
