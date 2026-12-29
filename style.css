@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 * {
@@ -5,6 +6,8 @@
   padding: 0;
   box-sizing: border-box;
 }
+
+[hidden] { display: none !important; }
 
 body {
   min-height: 100vh;
@@ -27,7 +30,8 @@ body {
     radial-gradient(2px 2px at 300px 200px, #bda4ff, transparent);
   background-size: 350px 250px;
   animation: starsMove 15s linear infinite;
-  opacity: 0.6;
+  opacity: .6;
+  z-index: 0;
 }
 
 @keyframes starsMove {
@@ -55,6 +59,9 @@ body {
 .top-label {
   position: absolute;
   top: 25px;
+  left: 0;
+  right: 0;
+  text-align: center;
   font-size: 11px;
   letter-spacing: 5px;
   color: #c6a8ff;
@@ -90,7 +97,7 @@ h1 span {
 }
 
 .countdown-title {
-  margin-top: 65px;
+  margin-top: 55px;
   margin-bottom: 25px;
   font-size: 12px;
   letter-spacing: 4px;
@@ -107,10 +114,10 @@ h1 span {
 .time-box {
   width: 135px;
   padding: 22px 10px;
-  border: 1px solid rgba(185, 153, 255, 0.35);
+  border: 1px solid rgba(185,153,255,.35);
   border-radius: 15px;
-  background: rgba(255,255,255,0.045);
-  box-shadow: 0 0 25px rgba(136, 101, 255, 0.12);
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 0 25px rgba(136,101,255,.12);
   backdrop-filter: blur(12px);
 }
 
@@ -129,10 +136,136 @@ h1 span {
   margin-top: 8px;
 }
 
-#wishBtn,
-#okBtn {
-  margin-top: 45px;
-  padding: 15px 35px;
+.music-box {
+  max-width: 620px;
+  margin: 38px auto 0;
+  padding: 24px 18px;
+  border: 1px solid rgba(185,153,255,.3);
+  border-radius: 18px;
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 0 25px rgba(136,101,255,.12);
+  backdrop-filter: blur(12px);
+}
+
+.music-box h3 {
+  color: #f3d38a;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.music-note, #songCount {
+  color: #aaa2c8;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+#songTitle {
+  color: #e5d5ff;
+  font-size: 13px;
+  margin: 17px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.player-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-controls button,
+#celebrateBtn,
+#backBtn,
+.share-btn {
+  border: 1px solid rgba(196,164,255,.35);
+  border-radius: 50px;
+  padding: 11px 20px;
+  background: linear-gradient(100deg, #a47aff, #e58bdc);
+  color: #100b24;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.player-controls button:disabled,
+#wishBtn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#musicBtn { min-width: 110px; }
+
+#volumeControl {
+  width: min(220px, 80%);
+  margin: 18px auto 8px;
+  display: block;
+  accent-color: #c49aff;
+}
+
+#playlist {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.song-item {
+  width: 100%;
+  display: block;
+  padding: 10px 12px;
+  margin: 5px 0;
+  border: 1px solid rgba(185,153,255,.16);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  color: #d8c9f5;
+  text-align: left;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.song-item.active {
+  border-color: #d7b6ff;
+  background: rgba(164,122,255,.2);
+  color: #f5d58c;
+}
+
+.personal-box { margin-top: 35px; }
+
+.personal-box p {
+  color: #c4b4ff;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+#visitorName {
+  width: min(320px, 90%);
+  padding: 12px 16px;
+  border: 1px solid rgba(185,153,255,.4);
+  border-radius: 30px;
+  outline: none;
+  background: rgba(255,255,255,.06);
+  color: white;
+  text-align: center;
+  font: inherit;
+}
+
+#visitorName::placeholder { color: #aaa2c8; }
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+#wishBtn, #okBtn {
+  padding: 15px 28px;
   border: none;
   border-radius: 50px;
   background: linear-gradient(100deg, #a47aff, #e58bdc);
@@ -140,82 +273,114 @@ h1 span {
   font-family: 'Poppins', sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   cursor: pointer;
-  box-shadow: 0 0 25px rgba(190, 120, 255, 0.35);
-  transition: 0.3s;
+  box-shadow: 0 0 25px rgba(190,120,255,.35);
+  transition: .3s;
 }
 
-#wishBtn:hover,
-#okBtn:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0 35px rgba(190, 120, 255, 0.65);
+#wishBtn:hover, #okBtn:hover,
+#celebrateBtn:hover, #backBtn:hover,
+.share-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(190,120,255,.45);
+}
+
+.share-btn {
+  font-size: 11px;
+  letter-spacing: 1px;
 }
 
 .footer-text {
-  margin-top: 45px;
+  margin-top: 35px;
   color: #88839f;
   font-size: 12px;
 }
 
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: rgba(0,0,0,0.8);
+.wish-page {
+  min-height: 100vh;
+  position: relative;
+  z-index: 2;
+  display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 35px 15px;
 }
 
-.modal-content {
-  position: relative;
+.wish-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 720px;
   padding: 40px 25px;
   text-align: center;
-  background: linear-gradient(145deg, #21183e, #100d20);
-  border: 1px solid #a47aff;
-  border-radius: 20px;
-  box-shadow: 0 0 50px rgba(164,122,255,0.25);
+  border: 1px solid rgba(215,199,255,.4);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(33,24,62,.96), rgba(16,13,32,.97));
+  box-shadow: 0 0 50px rgba(164,122,255,.2);
 }
 
-.modal-content h2 {
-  font-size: 22px;
-  color: #f5d58c;
+.wish-decoration {
+  font-size: 24px;
+  margin-bottom: 20px;
 }
 
-.modal-content p {
-  color: #c5bedb;
-  font-size: 13px;
+.wish-kicker {
+  color: #c4b4ff;
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+
+.wish-card h1 {
+  font-size: clamp(30px, 7vw, 58px);
   margin-top: 20px;
-  line-height: 1.8;
 }
 
-.close {
-  position: absolute;
-  right: 20px;
-  top: 10px;
-  font-size: 28px;
-  cursor: pointer;
-  color: white;
+.year-text {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(45px, 10vw, 85px);
+  font-weight: 800;
+  color: #f3d38a;
+  text-shadow: 0 0 25px rgba(243,211,138,.4);
+}
+
+.wish-card h2 {
+  color: #f5d58c;
+  font-size: 19px;
+  margin: 18px 0;
+}
+
+.wish-message {
+  white-space: pre-line;
+  color: #d2cbe3;
+  font-size: 14px;
+  line-height: 2;
+  margin: 20px auto;
+  max-width: 560px;
+}
+
+.wish-signature {
+  color: #e8b9ff;
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin: 25px 0;
+}
+
+#celebrateBtn, #backBtn { margin: 8px; }
+
+#fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
 }
 
 @media (max-width: 600px) {
-  .time-box {
-    width: 42%;
-  }
-
-  .time-box span {
-    font-size: 28px;
-  }
-
-  .countdown {
-    gap: 12px;
-  }
-
-  .hero {
-    padding-top: 55px;
-  }
+  .time-box { width: 42%; }
+  .time-box span { font-size: 28px; }
+  .countdown { gap: 12px; }
+  .hero { padding-top: 55px; }
+  .music-box { padding: 20px 12px; }
+  .wish-card { padding: 32px 17px; }
+  .wish-message { font-size: 13px; }
 }
