@@ -1,13 +1,13 @@
 
 // ===================================
-// NEW YEAR 2027 - COMPLETE APP
+// NEW YEAR 2027 - APP JS V4
 // ===================================
 
 const TARGET_DATE = new Date("2027-01-01T00:00:00+05:30").getTime();
 
-const REPO_OWNER = "abcd890xy";
-const REPO_NAME = "New-Year-2027";
-const REPO_BRANCH = "main";
+const OWNER = "abcd890xy";
+const REPO = "New-Year-2027";
+const BRANCH = "main";
 
 const $ = id => document.getElementById(id);
 
@@ -33,9 +33,7 @@ function unlockSurprise() {
   unlocked = true;
 
   $("countdownTitle").textContent = "🎉 HAPPY NEW YEAR 2027 🎉";
-
-  const heading = document.querySelector(".hero h1");
-  if (heading) heading.innerHTML = "HELLO <span>2027</span>";
+  document.querySelector(".hero h1").innerHTML = "HELLO <span>2027</span>";
 
   $("wishBtn").disabled = false;
   $("wishBtn").textContent = "✨ OPEN YOUR NEW YEAR SURPRISE";
@@ -76,60 +74,91 @@ updateCountdown();
 setInterval(updateCountdown, 1000);
 
 // ===================================
-// GITHUB PLAYLIST LOADER
+// GITHUB SONG LOADER
+// Loads root + Songs folder
 // ===================================
 
 function makeRawUrl(path) {
-  const encodedPath = path
-    .split("/")
+  const encoded = path.split("/")
     .map(part => encodeURIComponent(part))
     .join("/");
 
-  return `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${encodedPath}`;
+  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
+}
+
+async function getFolderFiles(folder = "") {
+  const url = folder
+    ? `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodeURIComponent(folder)}?ref=${BRANCH}`
+    : `https://api.github.com/repos/${OWNER}/${REPO}/contents/?ref=${BRANCH}`;
+
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: { Accept: "application/vnd.github+json" }
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `GitHub request failed (${response.status})`
+    );
+  }
+
+  return response.json();
 }
 
 async function loadPlaylist() {
-  playlistBox.textContent = "Loading your songs...";
+  playlistBox.innerHTML = "";
+  $("songCount").textContent = "Loading songs from GitHub...";
 
-  $("songCount").textContent = "Connecting to GitHub...";
+  const loading = document.createElement("p");
+  loading.textContent = "Please wait...";
+  loading.style.color = "#aaa2c8";
+  playlistBox.appendChild(loading);
 
   try {
-    const apiUrl =
-      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${REPO_BRANCH}?recursive=1`;
+    const rootFiles = await getFolderFiles();
 
-    const response = await fetch(apiUrl, {
-      cache: "no-store",
-      headers: {
-        Accept: "application/vnd.github+json"
+    if (!Array.isArray(rootFiles)) {
+      throw new Error("GitHub did not return a file list.");
+    }
+
+    let allFiles = [...rootFiles];
+
+    const songsFolder = rootFiles.find(item =>
+      item.type === "dir" &&
+      item.name.toLowerCase() === "songs"
+    );
+
+    if (songsFolder) {
+      try {
+        const folderFiles = await getFolderFiles("Songs");
+        if (Array.isArray(folderFiles)) {
+          allFiles = allFiles.concat(folderFiles);
+        }
+      } catch (folderError) {
+        console.warn("Songs folder could not be loaded:", folderError);
+      }
+    }
+
+    const uniqueFiles = new Map();
+
+    allFiles.forEach(file => {
+      if (
+        file.type === "file" &&
+        file.name.toLowerCase().endsWith(".mp3")
+      ) {
+        uniqueFiles.set(file.path, file);
       }
     });
 
-    if (!response.ok) {
-      throw new Error(`GitHub API error: ${response.status}`);
-    }
-
-    const result = await response.json();
-
-    if (!Array.isArray(result.tree)) {
-      throw new Error("GitHub file list was not received.");
-    }
-
-    songs = result.tree
-      .filter(file =>
-        file.type === "blob" &&
-        /\.mp3$/i.test(file.path)
-      )
+    songs = [...uniqueFiles.values()]
       .sort((a, b) =>
-        a.path.localeCompare(b.path, undefined, {
+        a.name.localeCompare(b.name, undefined, {
           numeric: true,
           sensitivity: "base"
         })
       )
       .map(file => ({
-        name: file.path
-          .split("/")
-          .pop()
-          .replace(/\.mp3$/i, "")
+        name: file.name.replace(/\.mp3$/i, "")
           .replace(/^AudioCutter_/i, ""),
         path: file.path,
         url: makeRawUrl(file.path)
@@ -137,26 +166,23 @@ async function loadPlaylist() {
 
     playlistBox.innerHTML = "";
 
-    if (songs.length === 0) {
-      $("songCount").textContent = "No MP3 files found.";
-      playlistBox.textContent =
-        "MP3 files main folder ya Songs folder mein check karo.";
+    if (!songs.length) {
+      $("songCount").textContent = "No MP3 songs found.";
+      showPlaylistMessage(
+        "No MP3 files found in the repository root or Songs folder."
+      );
       return;
     }
 
-    $("songCount").textContent =
-      `${songs.length} songs found 🎵`;
+    $("songCount").textContent = `🎵 ${songs.length} songs available`;
 
     songs.forEach((song, index) => {
       const button = document.createElement("button");
-
       button.type = "button";
       button.className = "song-item";
       button.textContent = `${index + 1}. ${song.name}`;
 
-      button.addEventListener("click", () => {
-        playSong(index);
-      });
+      button.addEventListener("click", () => playSong(index));
 
       playlistBox.appendChild(button);
     });
@@ -165,30 +191,33 @@ async function loadPlaylist() {
     prevBtn.disabled = false;
     nextBtn.disabled = false;
 
-    $("songTitle").textContent =
-      "Choose any song from the playlist";
+    $("songTitle").textContent = "Choose a song from the playlist";
 
   } catch (error) {
-    console.error("Playlist error:", error);
+    console.error("Playlist loading error:", error);
 
-    $("songCount").textContent = "Playlist loading failed";
-
+    $("songCount").textContent = "Playlist could not load.";
     playlistBox.innerHTML = "";
 
-    const message = document.createElement("p");
-    message.textContent = error.message;
-    message.style.color = "#ffaaaa";
-    message.style.fontSize = "12px";
-    playlistBox.appendChild(message);
+    showPlaylistMessage(error.message);
 
     const retry = document.createElement("button");
-    retry.type = "button";
     retry.className = "song-item";
-    retry.textContent = "↻ TRY AGAIN";
-
+    retry.type = "button";
+    retry.textContent = "↻ RETRY LOADING SONGS";
     retry.addEventListener("click", loadPlaylist);
+
     playlistBox.appendChild(retry);
   }
+}
+
+function showPlaylistMessage(message) {
+  const p = document.createElement("p");
+  p.textContent = message;
+  p.style.color = "#ffb6b6";
+  p.style.fontSize = "12px";
+  p.style.padding = "10px";
+  playlistBox.appendChild(p);
 }
 
 // ===================================
@@ -196,11 +225,8 @@ async function loadPlaylist() {
 // ===================================
 
 function updatePlaylistUI() {
-  document.querySelectorAll(".song-item").forEach((item, index) => {
-    item.classList.toggle(
-      "active",
-      index === currentSong
-    );
+  document.querySelectorAll("#playlist .song-item").forEach((item, index) => {
+    item.classList.toggle("active", index === currentSong);
   });
 }
 
@@ -216,7 +242,6 @@ async function playSong(index) {
   audio.load();
 
   $("songTitle").textContent = song.name;
-
   updatePlaylistUI();
 
   try {
@@ -224,10 +249,8 @@ async function playSong(index) {
     musicBtn.textContent = "⏸ PAUSE";
   } catch (error) {
     console.error("Audio playback error:", error);
-
     musicBtn.textContent = "▶ PLAY";
-    $("songTitle").textContent =
-      "Tap PLAY to start: " + song.name;
+    $("songTitle").textContent = "Tap PLAY to start: " + song.name;
   }
 }
 
@@ -254,7 +277,7 @@ musicBtn.addEventListener("click", async () => {
 
 prevBtn.addEventListener("click", () => {
   if (songs.length) {
-    playSong(currentSong <= 0 ? songs.length - 1 : currentSong - 1);
+    playSong(currentSong - 1);
   }
 });
 
@@ -282,7 +305,6 @@ $("volumeControl").addEventListener("input", event => {
 
 audio.volume = 0.7;
 
-// Start loading playlist
 loadPlaylist();
 
 // ===================================
@@ -301,24 +323,18 @@ $("wishBtn").addEventListener("click", () => {
   $("homePage").hidden = true;
   $("wishPage").hidden = false;
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 $("backBtn").addEventListener("click", () => {
   $("wishPage").hidden = true;
   $("homePage").hidden = false;
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 // ===================================
-// SHARE WEBSITE AND WISH
+// SHARE
 // ===================================
 
 async function shareContent(title, text) {
@@ -335,7 +351,6 @@ async function shareContent(title, text) {
       await navigator.clipboard.writeText(
         `${text}\n${window.location.href}`
       );
-
       alert("Link copied successfully!");
     } else {
       prompt("Copy website link:", window.location.href);
@@ -386,7 +401,7 @@ function createFirework() {
   const hue = Math.random() * 360;
 
   for (let i = 0; i < 45; i++) {
-    const angle = (Math.PI * 2 * i) / 45;
+    const angle = Math.PI * 2 * i / 45;
     const speed = 1 + Math.random() * 4;
 
     particles.push({
@@ -405,9 +420,7 @@ function animateFireworks() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (Math.random() < 0.045) {
-    createFirework();
-  }
+  if (Math.random() < 0.045) createFirework();
 
   particles = particles.filter(p => p.life > 0);
 
@@ -419,8 +432,7 @@ function animateFireworks() {
 
     ctx.beginPath();
     ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
-    ctx.fillStyle =
-      `hsla(${p.hue}, 100%, 70%, ${p.life / 70})`;
+    ctx.fillStyle = `hsla(${p.hue},100%,70%,${p.life / 70})`;
     ctx.fill();
   });
 
@@ -442,4 +454,4 @@ $("celebrateBtn").addEventListener("click", () => {
   }
 });
 
-console.log("NEW YEAR 2027 WEBSITE LOADED SUCCESSFULLY!");
+console.log("NEW YEAR 2027 APP V4 LOADED");
