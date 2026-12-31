@@ -1,7 +1,7 @@
 
 // ===================================
-// NEW YEAR 2027 - APP JS V5
-// PERMANENTLY UNLOCKED
+// NEW YEAR 2027 - APP JS V6
+// PERMANENT UNLOCK + MUSIC + WISH
 // ===================================
 
 "use strict";
@@ -20,17 +20,14 @@ const nextBtn = $("nextBtn");
 
 let songs = [];
 let currentSong = -1;
-let unlocked = true;
-let fireworksRunning = false;
 let particles = [];
+let fireworksRunning = false;
 
 // ===================================
-// PERMANENT UNLOCK
+// UNLOCK
 // ===================================
 
 function unlockSurprise() {
-  unlocked = true;
-
   ["days", "hours", "minutes", "seconds"].forEach(id => {
     $(id).textContent = "00";
   });
@@ -43,21 +40,19 @@ function unlockSurprise() {
 unlockSurprise();
 
 // ===================================
-// GITHUB SONG LOADER
-// Loads root + Songs folder
+// GITHUB PLAYLIST
 // ===================================
 
 function makeRawUrl(path) {
-  const encoded = path.split("/")
-    .map(part => encodeURIComponent(part))
-    .join("/");
-
-  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
+  return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")}`;
 }
 
 async function getFolderFiles(folder = "") {
   const url = folder
-    ? `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodeURIComponent(folder)}?ref=${BRANCH}`
+    ? `https://api.github.com/repos/${OWNER}/${REPO}/contents/${folder}?ref=${BRANCH}`
     : `https://api.github.com/repos/${OWNER}/${REPO}/contents/?ref=${BRANCH}`;
 
   const response = await fetch(url, {
@@ -68,7 +63,7 @@ async function getFolderFiles(folder = "") {
   });
 
   if (!response.ok) {
-    throw new Error(`GitHub request failed (${response.status})`);
+    throw new Error(`GitHub API error: ${response.status}`);
   }
 
   return response.json();
@@ -76,21 +71,14 @@ async function getFolderFiles(folder = "") {
 
 function showPlaylistMessage(message) {
   const p = document.createElement("p");
+  p.className = "playlist-message";
   p.textContent = message;
-  p.style.color = "#ffb6b6";
-  p.style.fontSize = "12px";
-  p.style.padding = "10px";
   playlistBox.appendChild(p);
 }
 
 async function loadPlaylist() {
   playlistBox.innerHTML = "";
-  $("songCount").textContent = "Loading songs from GitHub...";
-
-  const loading = document.createElement("p");
-  loading.textContent = "Please wait...";
-  loading.style.color = "#aaa2c8";
-  playlistBox.appendChild(loading);
+  $("songCount").textContent = "Loading music library...";
 
   musicBtn.disabled = true;
   prevBtn.disabled = true;
@@ -100,61 +88,49 @@ async function loadPlaylist() {
     const rootFiles = await getFolderFiles();
 
     if (!Array.isArray(rootFiles)) {
-      throw new Error("GitHub did not return a file list.");
+      throw new Error("Invalid GitHub response.");
     }
 
     let allFiles = [...rootFiles];
 
-    const songsFolder = rootFiles.find(item =>
-      item.type === "dir" &&
-      item.name.toLowerCase() === "songs"
+    const folder = rootFiles.find(file =>
+      file.type === "dir" &&
+      file.name.toLowerCase() === "songs"
     );
 
-    if (songsFolder) {
-      try {
-        const folderFiles = await getFolderFiles("Songs");
+    if (folder) {
+      const folderFiles = await getFolderFiles(folder.path);
 
-        if (Array.isArray(folderFiles)) {
-          allFiles = allFiles.concat(folderFiles);
-        }
-      } catch (folderError) {
-        console.warn("Songs folder could not be loaded:", folderError);
+      if (Array.isArray(folderFiles)) {
+        allFiles.push(...folderFiles);
       }
     }
 
-    const uniqueFiles = new Map();
+    const unique = new Map();
 
     allFiles.forEach(file => {
       if (
         file.type === "file" &&
         file.name.toLowerCase().endsWith(".mp3")
       ) {
-        uniqueFiles.set(file.path, file);
+        unique.set(file.path, file);
       }
     });
 
-    songs = [...uniqueFiles.values()]
-      .sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: "base"
-        })
-      )
+    songs = [...unique.values()]
+      .sort((a, b) => a.name.localeCompare(b.name))
       .map(file => ({
         name: file.name
           .replace(/\.mp3$/i, "")
           .replace(/^AudioCutter_/i, ""),
-        path: file.path,
         url: makeRawUrl(file.path)
       }));
 
     playlistBox.innerHTML = "";
 
     if (!songs.length) {
-      $("songCount").textContent = "No MP3 songs found.";
-      showPlaylistMessage(
-        "No MP3 files found in the repository root or Songs folder."
-      );
+      $("songCount").textContent = "No MP3 files found.";
+      showPlaylistMessage("Upload MP3 files to the repository root or Songs folder.");
       return;
     }
 
@@ -179,7 +155,7 @@ async function loadPlaylist() {
     $("songTitle").textContent = "Choose a song from the playlist";
 
   } catch (error) {
-    console.error("Playlist loading error:", error);
+    console.error("Playlist error:", error);
 
     $("songCount").textContent = "Playlist could not load.";
     playlistBox.innerHTML = "";
@@ -187,18 +163,17 @@ async function loadPlaylist() {
     showPlaylistMessage(error.message);
 
     const retry = document.createElement("button");
-
-    retry.className = "song-item";
     retry.type = "button";
+    retry.className = "song-item";
     retry.textContent = "↻ RETRY LOADING SONGS";
-    retry.addEventListener("click", loadPlaylist);
 
+    retry.addEventListener("click", loadPlaylist);
     playlistBox.appendChild(retry);
   }
 }
 
 // ===================================
-// MUSIC PLAYER
+// PLAYER
 // ===================================
 
 function updatePlaylistUI() {
@@ -223,10 +198,8 @@ async function playSong(index) {
 
   try {
     await audio.play();
-    musicBtn.textContent = "⏸ PAUSE";
   } catch (error) {
-    console.error("Audio playback error:", error);
-    musicBtn.textContent = "▶ PLAY";
+    console.error("Playback error:", error);
     $("songTitle").textContent = "Tap PLAY to start: " + song.name;
   }
 }
@@ -236,38 +209,27 @@ musicBtn.addEventListener("click", async () => {
 
   if (currentSong === -1) {
     await playSong(0);
-    return;
-  }
-
-  if (audio.paused) {
+  } else if (audio.paused) {
     try {
       await audio.play();
-      musicBtn.textContent = "⏸ PAUSE";
     } catch (error) {
-      console.error("Audio playback error:", error);
+      console.error(error);
     }
   } else {
     audio.pause();
-    musicBtn.textContent = "▶ PLAY";
   }
 });
 
 prevBtn.addEventListener("click", () => {
-  if (songs.length) {
-    playSong(currentSong - 1);
-  }
+  if (songs.length) playSong(currentSong - 1);
 });
 
 nextBtn.addEventListener("click", () => {
-  if (songs.length) {
-    playSong(currentSong + 1);
-  }
+  if (songs.length) playSong(currentSong + 1);
 });
 
 audio.addEventListener("ended", () => {
-  if (songs.length) {
-    playSong(currentSong + 1);
-  }
+  if (songs.length) playSong(currentSong + 1);
 });
 
 audio.addEventListener("play", () => {
@@ -284,15 +246,11 @@ $("volumeControl").addEventListener("input", event => {
 
 audio.volume = 0.7;
 
-loadPlaylist();
-
 // ===================================
 // WISH PAGE
 // ===================================
 
 $("wishBtn").addEventListener("click", () => {
-  if (!unlocked) return;
-
   const name = $("visitorName").value.trim();
 
   $("wishHeading").textContent = name
@@ -302,48 +260,36 @@ $("wishBtn").addEventListener("click", () => {
   $("homePage").hidden = true;
   $("wishPage").hidden = false;
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo(0, 0);
 });
 
 $("backBtn").addEventListener("click", () => {
   $("wishPage").hidden = true;
   $("homePage").hidden = false;
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo(0, 0);
 });
 
 // ===================================
 // SHARE
 // ===================================
 
-async function shareContent(title, text) {
+async function shareContent(title, message) {
   const data = {
     title,
-    text,
+    text: message,
     url: window.location.href
   };
 
   try {
     if (navigator.share) {
       await navigator.share(data);
-
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(
-        `${text}\n${window.location.href}`
-      );
-
-      alert("Link copied successfully!");
-
     } else {
-      prompt("Copy website link:", window.location.href);
+      await navigator.clipboard.writeText(
+        `${message}\n${window.location.href}`
+      );
+      alert("Website link copied!");
     }
-
   } catch (error) {
     if (error.name !== "AbortError") {
       console.error("Share error:", error);
@@ -354,7 +300,7 @@ async function shareContent(title, text) {
 $("shareBtn").addEventListener("click", () => {
   shareContent(
     "New Year 2027",
-    "✨ New Year surprise enjoy karo!"
+    "✨ New Year 2027 surprise! 🎆"
   );
 });
 
@@ -445,7 +391,13 @@ $("celebrateBtn").addEventListener("click", () => {
   }
 });
 
-// Start background fireworks after canvas initialization.
 startFireworks();
 
-console.log("NEW YEAR 2027 APP V5 LOADED");
+// ===================================
+// START
+// ===================================
+
+loadPlaylist();
+
+console.log("NEW YEAR 2027 APP V6 LOADED");
+
