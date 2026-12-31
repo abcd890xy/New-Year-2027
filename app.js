@@ -1,9 +1,10 @@
 
 // ===================================
-// NEW YEAR 2027 - APP JS V4
+// NEW YEAR 2027 - APP JS V5
+// PERMANENTLY UNLOCKED
 // ===================================
 
-const TARGET_DATE = new Date("2027-01-01T00:00:00+05:30").getTime();
+"use strict";
 
 const OWNER = "abcd890xy";
 const REPO = "New-Year-2027";
@@ -19,59 +20,27 @@ const nextBtn = $("nextBtn");
 
 let songs = [];
 let currentSong = -1;
-let unlocked = false;
+let unlocked = true;
 let fireworksRunning = false;
 let particles = [];
 
 // ===================================
-// COUNTDOWN
+// PERMANENT UNLOCK
 // ===================================
 
 function unlockSurprise() {
-  if (unlocked) return;
-
   unlocked = true;
 
-  $("countdownTitle").textContent = "🎉 HAPPY NEW YEAR 2027 🎉";
-  document.querySelector(".hero h1").innerHTML = "HELLO <span>2027</span>";
+  ["days", "hours", "minutes", "seconds"].forEach(id => {
+    $(id).textContent = "00";
+  });
 
+  $("countdownTitle").textContent = "✨ HAPPY NEW YEAR 2027 ✨";
   $("wishBtn").disabled = false;
   $("wishBtn").textContent = "✨ OPEN YOUR NEW YEAR SURPRISE";
-
-  startFireworks();
 }
 
-function updateCountdown() {
-  const difference = TARGET_DATE - Date.now();
-
-  if (difference <= 0) {
-    ["days", "hours", "minutes", "seconds"].forEach(id => {
-      $(id).textContent = "00";
-    });
-
-    unlockSurprise();
-    return;
-  }
-
-  $("days").textContent = String(
-    Math.floor(difference / 86400000)
-  ).padStart(2, "0");
-
-  $("hours").textContent = String(
-    Math.floor((difference / 3600000) % 24)
-  ).padStart(2, "0");
-
-  $("minutes").textContent = String(
-    Math.floor((difference / 60000) % 60)
-  ).padStart(2, "0");
-
-  $("seconds").textContent = String(
-    Math.floor((difference / 1000) % 60)
-  ).padStart(2, "0");
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
+unlockSurprise();
 
 // ===================================
 // GITHUB SONG LOADER
@@ -93,16 +62,25 @@ async function getFolderFiles(folder = "") {
 
   const response = await fetch(url, {
     cache: "no-store",
-    headers: { Accept: "application/vnd.github+json" }
+    headers: {
+      Accept: "application/vnd.github+json"
+    }
   });
 
   if (!response.ok) {
-    throw new Error(
-      `GitHub request failed (${response.status})`
-    );
+    throw new Error(`GitHub request failed (${response.status})`);
   }
 
   return response.json();
+}
+
+function showPlaylistMessage(message) {
+  const p = document.createElement("p");
+  p.textContent = message;
+  p.style.color = "#ffb6b6";
+  p.style.fontSize = "12px";
+  p.style.padding = "10px";
+  playlistBox.appendChild(p);
 }
 
 async function loadPlaylist() {
@@ -113,6 +91,10 @@ async function loadPlaylist() {
   loading.textContent = "Please wait...";
   loading.style.color = "#aaa2c8";
   playlistBox.appendChild(loading);
+
+  musicBtn.disabled = true;
+  prevBtn.disabled = true;
+  nextBtn.disabled = true;
 
   try {
     const rootFiles = await getFolderFiles();
@@ -131,6 +113,7 @@ async function loadPlaylist() {
     if (songsFolder) {
       try {
         const folderFiles = await getFolderFiles("Songs");
+
         if (Array.isArray(folderFiles)) {
           allFiles = allFiles.concat(folderFiles);
         }
@@ -158,7 +141,8 @@ async function loadPlaylist() {
         })
       )
       .map(file => ({
-        name: file.name.replace(/\.mp3$/i, "")
+        name: file.name
+          .replace(/\.mp3$/i, "")
           .replace(/^AudioCutter_/i, ""),
         path: file.path,
         url: makeRawUrl(file.path)
@@ -178,6 +162,7 @@ async function loadPlaylist() {
 
     songs.forEach((song, index) => {
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "song-item";
       button.textContent = `${index + 1}. ${song.name}`;
@@ -202,6 +187,7 @@ async function loadPlaylist() {
     showPlaylistMessage(error.message);
 
     const retry = document.createElement("button");
+
     retry.className = "song-item";
     retry.type = "button";
     retry.textContent = "↻ RETRY LOADING SONGS";
@@ -209,15 +195,6 @@ async function loadPlaylist() {
 
     playlistBox.appendChild(retry);
   }
-}
-
-function showPlaylistMessage(message) {
-  const p = document.createElement("p");
-  p.textContent = message;
-  p.style.color = "#ffb6b6";
-  p.style.fontSize = "12px";
-  p.style.padding = "10px";
-  playlistBox.appendChild(p);
 }
 
 // ===================================
@@ -267,7 +244,7 @@ musicBtn.addEventListener("click", async () => {
       await audio.play();
       musicBtn.textContent = "⏸ PAUSE";
     } catch (error) {
-      console.error(error);
+      console.error("Audio playback error:", error);
     }
   } else {
     audio.pause();
@@ -288,7 +265,9 @@ nextBtn.addEventListener("click", () => {
 });
 
 audio.addEventListener("ended", () => {
-  if (songs.length) playSong(currentSong + 1);
+  if (songs.length) {
+    playSong(currentSong + 1);
+  }
 });
 
 audio.addEventListener("play", () => {
@@ -323,14 +302,20 @@ $("wishBtn").addEventListener("click", () => {
   $("homePage").hidden = true;
   $("wishPage").hidden = false;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 });
 
 $("backBtn").addEventListener("click", () => {
   $("wishPage").hidden = true;
   $("homePage").hidden = false;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 });
 
 // ===================================
@@ -347,14 +332,18 @@ async function shareContent(title, text) {
   try {
     if (navigator.share) {
       await navigator.share(data);
+
     } else if (navigator.clipboard) {
       await navigator.clipboard.writeText(
         `${text}\n${window.location.href}`
       );
+
       alert("Link copied successfully!");
+
     } else {
       prompt("Copy website link:", window.location.href);
     }
+
   } catch (error) {
     if (error.name !== "AbortError") {
       console.error("Share error:", error);
@@ -365,7 +354,7 @@ async function shareContent(title, text) {
 $("shareBtn").addEventListener("click", () => {
   shareContent(
     "New Year 2027",
-    "✨ Countdown dekho aur New Year surprise enjoy karo!"
+    "✨ New Year surprise enjoy karo!"
   );
 });
 
@@ -420,7 +409,9 @@ function animateFireworks() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (Math.random() < 0.045) createFirework();
+  if (Math.random() < 0.045) {
+    createFirework();
+  }
 
   particles = particles.filter(p => p.life > 0);
 
@@ -454,4 +445,7 @@ $("celebrateBtn").addEventListener("click", () => {
   }
 });
 
-console.log("NEW YEAR 2027 APP V4 LOADED");
+// Start background fireworks after canvas initialization.
+startFireworks();
+
+console.log("NEW YEAR 2027 APP V5 LOADED");
