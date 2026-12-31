@@ -6,9 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080817">
   <title>New Year 2027 | A New Beginning</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
+
   <canvas id="fireworks"></canvas>
   <div class="stars"></div>
 
@@ -17,6 +18,7 @@
 
     <section class="hero">
       <div class="small-title">THE FUTURE STARTS HERE</div>
+
       <h1>HELLO <span>2027</span></h1>
       <p class="subtitle">New Dreams. New Memories. New Possibilities.</p>
 
@@ -34,6 +36,7 @@
       <div class="music-box">
         <h3>🎵 NEW YEAR MUSIC PLAYER</h3>
         <p class="music-note">Choose your favourite song and enjoy!</p>
+
         <div id="songCount">Connecting to music library...</div>
         <div id="songTitle">Select a song to play</div>
 
@@ -43,14 +46,22 @@
           <button id="nextBtn" disabled>⏭</button>
         </div>
 
-        <input id="volumeControl" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume">
+        <input id="volumeControl" type="range"
+          min="0" max="1" step="0.05" value="0.7">
+
         <div id="playlist"></div>
         <audio id="backgroundMusic" preload="none"></audio>
       </div>
 
       <div class="personal-box">
         <p>YOUR NAME</p>
-        <input id="visitorName" type="text" maxlength="35" placeholder="Enter your name...">
+
+        <input
+          id="visitorName"
+          type="text"
+          maxlength="35"
+          placeholder="Enter your name..."
+        >
 
         <div class="action-buttons">
           <button id="wishBtn">✨ OPEN YOUR NEW YEAR SURPRISE</button>
@@ -58,44 +69,56 @@
         </div>
       </div>
 
-      <p class="footer-text">Every ending brings a beautiful new beginning.</p>
+      <p class="footer-text">
+        Every ending brings a beautiful new beginning.
+      </p>
     </section>
   </main>
 
   <section id="wishPage" class="wish-page" hidden>
     <div class="wish-card">
+
       <div class="wish-decoration">✦ ✨ 🎆 ✨ ✦</div>
+
       <p class="wish-kicker">A BRAND NEW CHAPTER BEGINS</p>
+
       <h1>HAPPY NEW YEAR</h1>
       <div class="year-text">2027</div>
+
       <h2 id="wishHeading">Wishing You a Beautiful Year!</h2>
 
-      <div class="wish-message">
-        May this New Year bring new hope to your heart,
-        new strength to your dreams and endless reasons
-        to smile.
+      <div class="wish-message">May this New Year bring new hope to your heart,
+new strength to your dreams and endless reasons
+to smile.
 
-        May every sunrise bring fresh opportunities,
-        every challenge make you stronger and every
-        moment become a beautiful memory.
+May every sunrise bring fresh opportunities,
+every challenge make you stronger and every
+moment become a beautiful memory.
 
-        Leave behind what you cannot change.
-        Celebrate how far you have come.
-        Believe in everything that is yet to come.
+Leave behind what you cannot change.
+Celebrate how far you have come.
+Believe in everything that is yet to come.
 
-        Here's to laughter, kindness, friendship,
-        success and unforgettable moments.
+Here's to laughter, kindness, friendship,
+success and unforgettable moments.
 
-        <strong>May your 2027 be truly magical!</strong>
-      </div>
+<strong>May your 2027 be truly magical!</strong></div>
 
       <div class="wish-signature">WITH BEST WISHES ❤️</div>
+
       <button id="celebrateBtn">🎆 CELEBRATE 2027</button>
-      <button id="wishShareBtn" class="share-btn">↗ SHARE THIS WISH</button>
-      <button id="backBtn" class="back-btn">← BACK TO HOME</button>
+
+      <button id="wishShareBtn" class="share-btn">
+        ↗ SHARE THIS WISH
+      </button>
+
+      <button id="backBtn" class="back-btn">
+        ← BACK TO HOME
+      </button>
+
     </div>
   </section>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
